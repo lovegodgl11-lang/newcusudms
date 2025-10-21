@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="en" class=""><head><script>window.livecodes = window.livecodes || {};</script><title>Blank Project</title><meta name="title" content="Blank Project"><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="stylesheet" href="./style.css"><script src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js" async=""></script><script type="importmap">{
+  "imports": {}
+}</script></head><body>
+
+  
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Deals - Dump Money Solution</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <style>
+      :root {
+        --primary-color: #059669;
+        --primary-hover: #047857;
+        --secondary-color: #f0fdf4;
+        --text-color: #111827;
+        --text-light: #6b7280;
+        --border-color: #d1d5db;
+        --background-color: #f9fafb;
+        --card-background: #ffffff;
+        --danger-color: #ef4444;
+        --font-family: 'Inter', sans-serif;
+        --border-radius: 0.5rem;
+        --box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: var(--font-family);
+        background-color: var(--background-color);
+        color: var(--text-color);
+      }
+
+      #root {
+        width: 100%;
+      }
+      
+      .page {
+        width: 100%;
+        display: none;
+      }
+      .page.active {
+        display: block;
+      }
+      
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+      }
+      
+      /* Auth Card */
+      .auth-card-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 1rem;
+      }
+      .auth-card {
+        background-color: var(--card-background);
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        padding: 2.5rem;
+        width: 100%;
+        max-width: 400px;
+        border: 1px solid var(--border-color);
+      }
+      .auth-card h1 { font-size: 1.75rem; text-align: center; margin-bottom: 0.5rem; }
+      .auth-card p { text-align: center; color: var(--text-light); margin-bottom: 2rem; }
+      .form-group { margin-bottom: 1.25rem; }
+      .form-group label { display: block; font-weight: 500; margin-bottom: 0.5rem; font-size: 0.875rem; }
+      .form-group input, .form-group textarea { width: 100%; padding: 0.75rem 1rem; border-radius: var(--border-radius); border: 1px solid var(--border-color); font-size: 1rem; }
+      .error-message { color: var(--danger-color); }
+      .link { color: var(--primary-color); cursor: pointer; font-weight: 500; }
+
+      .app-header {
+        background-color: var(--card-background);
+        border-bottom: 1px solid var(--border-color);
+        padding: 1rem;
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        box-shadow: 0 2px 4px rgb(0 0 0 / 0.05);
+      }
+
+      .header-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+
+      .logo {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--primary-color);
+      }
+
+      .search-bar {
+        position: relative;
+        flex-grow: 1;
+        max-width: 500px;
+        min-width: 200px;
+      }
+
+      .search-bar input {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border-radius: 999px;
+        border: 1px solid var(--border-color);
+        font-size: 1rem;
+        background-color: #f3f4f6;
+      }
+      
+      .search-bar input:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.2);
+        background-color: var(--card-background);
+      }
+
+      .header-actions {
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+      }
+
+      .btn {
+          padding: 0.5rem 1rem;
+          border-radius: var(--border-radius);
+          font-weight: 600;
+          cursor: pointer;
+          border: 1px solid transparent;
+          font-size: 0.875rem;
+          transition: background-color 0.2s, border-color 0.2s;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 0.5rem;
+      }
+       .btn:disabled { background-color: #9ca3af; cursor: not-allowed; }
+
+      .btn-primary { background-color: var(--primary-color); color: white; }
+      .btn-primary:hover:not(:disabled) { background-color: var(--primary-hover); }
+      .btn-secondary { background-color: #fff; color: var(--text-color); border-color: var(--border-color); }
+      .btn-secondary:hover { background-color: #f3f4f6; }
+
+
+      .wallet-info {
+          padding: 0.5rem 0.75rem;
+          background-color: var(--secondary-color);
+          border-radius: var(--border-radius);
+          color: var(--primary-color);
+          font-weight: 600;
+          font-size: 0.875rem;
+      }
+      
+      .cart-button, .notification-button {
+          position: relative;
+          background-color: transparent;
+          border: 1px solid var(--border-color);
+          color: var(--text-color);
+          padding: 0.5rem;
+          width: 40px;
+          height: 40px;
+          border-radius: 50%;
+          cursor: pointer;
+          font-size: 1.25rem;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+      }
+
+      .badge {
+          position: absolute;
+          top: -5px;
+          right: -5px;
+          background-color: var(--primary-color);
+          color: white;
+          width: 1.25rem;
+          height: 1.25rem;
+          border-radius: 50%;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          font-size: 0.7rem;
+          font-weight: 700;
+      }
+
+      .page-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 2rem;
+      }
+
+      .product-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1.5rem;
+      }
+
+      .product-card {
+        background-color: var(--card-background);
+        border-radius: var(--border-radius);
+        border: 1px solid var(--border-color);
+        box-shadow: var(--box-shadow);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.2s, box-shadow 0.2s;
+        position: relative;
+      }
+
+      .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+      }
+      
+      .discount-badge {
+        position: absolute;
+        top: 1rem;
+        left: 1rem;
+        background-color: var(--danger-color);
+        color: white;
+        padding: 0.25rem 0.6rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        z-index: 2;
+      }
+
+      .product-info {
+        padding: 1rem;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+      }
+
+      .product-name { font-size: 1.125rem; font-weight: 600; margin-bottom: 0.5rem; }
+      .product-shop { font-size: 0.875rem; color: var(--text-light); margin-bottom: 0.75rem; }
+      .product-description { font-size: 0.875rem; color: var(--text-light); line-height: 1.5; flex-grow: 1; margin-bottom: 1rem; }
+      .product-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 1rem; border-top: 1px solid #f3f4f6; }
+      .price-container { display: flex; flex-direction: column; align-items: flex-start; }
+      .product-price { font-size: 1.25rem; font-weight: 700; color: var(--primary-color); }
+      .original-price { font-size: 0.9rem; color: var(--text-light); text-decoration: line-through; }
+      
+      .btn-add-to-cart { background-color: var(--primary-color); color: white; border: none; padding: 0.5rem 1rem; font-size: 0.875rem; font-weight: 600; border-radius: var(--border-radius); cursor: pointer; transition: background-color 0.2s; }
+      .btn-add-to-cart:hover { background-color: var(--primary-hover); }
+      .product-location { background-color: #eef2ff; color: #4338ca; padding: 0.5rem; border-radius: 0.25rem; font-size: 0.875rem; font-weight: 500; margin-bottom: 1rem; }
+      .empty-state { text-align: center; padding: 4rem 2rem; background-color: var(--card-background); border: 1px dashed var(--border-color); border-radius: var(--border-radius); }
+
+      /* Modal & Dropdown Styles */
+      .modal-overlay {
+          position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+          background-color: rgba(17, 24, 39, 0.6);
+          z-index: 1000; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+          display: none; justify-content: center; align-items: center; padding: 1rem;
+      }
+      .modal-overlay.active { display: flex; }
+
+      .modal-content {
+        background-color: var(--card-background);
+        border-radius: var(--border-radius);
+        box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        width: 100%; max-width: 500px;
+        animation: fadeIn 0.3s ease-out;
+      }
+      .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color); }
+      .modal-header h2 { font-size: 1.25rem; }
+      .btn-close { background: none; border: none; font-size: 2rem; cursor: pointer; color: var(--text-light); }
+      .modal-body { padding: 1.5rem; }
+      .modal-footer { display: flex; justify-content: flex-end; gap: 0.75rem; padding: 1.25rem 1.5rem; border-top: 1px solid var(--border-color); background-color: var(--background-color); }
+      @keyframes fadeIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+      #cart-modal-content { max-width: 400px; position: fixed; right: 0; top: 0; height: 100%; margin: 0; border-radius: 0; animation: slideIn 0.3s ease-out; display: flex; flex-direction: column; }
+      @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+      .cart-items { padding: 1rem; flex-grow: 1; overflow-y: auto; }
+      .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 1rem 0.5rem; border-bottom: 1px solid #f3f4f6; }
+      .cart-summary { padding: 1.5rem; border-top: 1px solid var(--border-color); background-color: var(--background-color); }
+      .promo-section { padding: 1rem; border-top: 1px solid var(--border-color); }
+      .summary-row { display: flex; justify-content: space-between; margin-bottom: 0.5rem; }
+      .summary-row.total { font-weight: 700; font-size: 1.1rem; border-top: 1px solid var(--border-color); padding-top: 1rem; margin-top: 1rem; }
+      #promo-feedback { font-size: 0.875rem; margin-top: 0.5rem; }
+
+      .notification-dropdown {
+        position: absolute; top: calc(100% + 10px); right: 0;
+        background-color: var(--card-background); border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow); width: 320px;
+        border: 1px solid var(--border-color); display: none;
+        z-index: 100;
+      }
+      .notification-dropdown.active { display: block; }
+      .notification-header { padding: 0.75rem 1rem; font-weight: 600; border-bottom: 1px solid var(--border-color); }
+      .notification-list { max-height: 300px; overflow-y: auto; }
+      .notification-item { padding: 0.75rem 1rem; border-bottom: 1px solid #f3f4f6; }
+      .notification-item:last-child { border: none; }
+      .notification-item p { font-size: 0.875rem; margin: 0; }
+      .notification-item.unread { background-color: var(--secondary-color); }
+      
+      #qr-code-container img { max-width: 200px; margin: 1rem auto; display: block; }
+      .upi-id { text-align: center; font-weight: 600; background: #f3f4f6; padding: 0.5rem; border-radius: 0.25rem; }
+      
+      @media (max-width: 768px) {
+        .header-content {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .search-bar { max-width: 100%; }
+        .header-actions { justify-content: space-between; }
+        .logo { text-align: center; margin-bottom: 0.5rem; }
+        #cart-modal-content {
+            max-width: 90%;
+            width: 90%;
+        }
+        .product-grid {
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        }
+        .container { padding: 1rem; }
+        .page-title { font-size: 1.5rem; }
+      }
+      @media (max-width: 480px) {
+        .product-grid {
+            grid-template-columns: 1fr;
+        }
+        .header-actions {
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+        .wallet-info, #topup-wallet-btn {
+            flex-grow: 1;
+            text-align: center;
+        }
+        #cart-modal-content {
+            max-width: 100%;
+            width: 100%;
+        }
+      }
+    </style>
+  
+  
+    <div id="root">
+        <div id="loading-page" class="page active"><p>Loading...</p></div>
+
+        <div id="auth-page" class="page">
+            <div class="auth-card-wrapper"> <div class="auth-card">
+                <h1 id="auth-title">Welcome Back!</h1> <p id="auth-subtitle">Sign in to find great deals.</p>
+                <form id="auth-form">
+                    <p id="auth-error" class="error-message" style="display: none;"></p>
+                    <div class="form-group" id="auth-name-group"> <label>Full Name</label><input name="name" type="text" required=""> </div>
+                    <div class="form-group" id="auth-mobile-group"> <label>Mobile Number</label><input name="mobile" type="tel" required=""> </div>
+                    <div class="form-group" id="auth-email-group" style="display: none;"> <label>Email (Optional)</label><input name="email" type="email"> </div>
+                    <button type="submit" id="auth-button" class="btn btn-primary" style="width: 100%; padding: 0.8rem;">Sign In</button>
+                </form>
+                <p style="text-align: center; margin-top: 1rem;"> <span id="auth-toggle-text">Don't have an account? </span> <span class="link" id="auth-toggle-link">Sign Up</span> </p>
+                <p style="text-align: center; margin-top: 1rem;"><a href="https://lovegodgl11-lang.github.io/startup-page-dms/" class="link" target="_top">Back to Home</a></p>
+            </div> </div>
+        </div>
+
+        <div id="customer-app-page" class="page">
+            <header class="app-header">
+                <div class="header-content">
+                    <h1 class="logo">Dump Money <a href="https://lovegodgl11-lang.github.io/startup-page-dms/" class="link" style="font-size: 0.9rem; font-weight: 500;" target="_top">(home)</a></h1>
+                    <div class="search-bar"> <input id="search-input" type="text" placeholder="Search for products, categories, or shops..."> </div>
+                    <div class="header-actions">
+                        <div class="wallet-info">Wallet: ₹<span id="wallet-balance">0.00</span></div>
+                        <button id="topup-wallet-btn" class="btn btn-secondary">Top-up</button>
+                        <button id="scan-and-go-btn" class="btn btn-primary">📷&nbsp;Scan &amp; Go</button>
+                        <div style="position: relative;">
+                            <button class="notification-button" id="notification-btn">🔔 <span id="notification-badge" class="badge" style="display: none;">0</span> </button>
+                            <div class="notification-dropdown" id="notification-dropdown">
+                                <div class="notification-header">Notifications</div>
+                                <div id="notification-list" class="notification-list"></div>
+                            </div>
+                        </div>
+                        <button class="cart-button" id="open-cart-button"> 🛒 <span id="cart-badge" class="badge" style="display: none;">0</span> </button>
+                        <button id="customer-logout-button" class="btn" style="background-color: #6b7280; color: white;">Logout</button>
+                    </div>
+                </div>
+            </header>
+            <main class="container"> <h2 class="page-title">Available Surplus Stock</h2> <div id="product-grid-container"></div> </main>
+        </div>
+        
+        <div id="cart-modal" class="modal-overlay">
+            <div id="cart-modal-content" class="modal-content">
+                <div class="modal-header"> <h2>Your Cart</h2> <button id="close-cart-button" class="btn-close">×</button> </div>
+                <div id="cart-items-container" class="cart-items"></div>
+                <div class="promo-section">
+                    <div style="display: flex; gap: 0.5rem;">
+                        <input type="text" id="promo-code-input" placeholder="Enter Promo Code" style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: var(--border-radius);">
+                        <button id="apply-promo-btn" class="btn btn-secondary" style="width: auto; white-space: nowrap;">Apply</button>
+                    </div>
+                    <p id="promo-feedback"></p>
+                </div>
+                <div id="cart-summary-container" class="cart-summary" style="display: none;"></div>
+            </div>
+        </div>
+        
+        <div id="topup-modal" class="modal-overlay">
+            <div class="modal-content">
+                <div class="modal-header"> <h2>Top-up Wallet</h2> <button id="close-topup-modal" class="btn-close">×</button> </div>
+                <form id="topup-form">
+                    <div class="modal-body">
+                        <p>Scan the QR code or use the UPI ID to pay. Then, enter the amount and upload the payment screenshot.</p>
+                        <div id="payment-details-loading">Loading payment details...</div>
+                        <div id="payment-details-content" style="display:none;">
+                            <div id="qr-code-container"><img id="qr-code-img" src="" alt="UPI QR Code"></div>
+                            <p class="upi-id" id="upi-id-text"></p>
+                            <a href="#" id="download-qr-btn" class="btn btn-secondary" style="width: 100%; margin-top: 1rem;" download="dms-qr-code.png">Download QR Code</a>
+                        </div>
+                        <div class="form-group" style="margin-top: 1rem;">
+                            <label for="topup-amount">Amount (Min: ₹50, Max: ₹5000)</label>
+                            <input type="number" id="topup-amount" name="amount" min="50" max="5000" required="">
+                        </div>
+                        <div class="form-group">
+                            <label for="payment-screenshot">Upload Screenshot</label>
+                            <input type="file" id="payment-screenshot" name="screenshot" accept="image/*" required="">
+                            <img id="screenshot-preview" src="#" alt="Screenshot Preview" style="display:none; max-width: 100%; margin-top: 1rem; border-radius: 0.5rem;">
+                        </div>
+                        <p id="topup-error" class="error-message" style="display:none;"></p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" id="cancel-topup-btn">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Submit Request</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="scan-modal" class="modal-overlay">
+            <div class="modal-content" style="max-width: 500px;">
+                <div class="modal-header">
+                    <h2>Scan Product QR Code</h2>
+                    <button id="close-scan-modal" class="btn-close">×</button>
+                </div>
+                <div class="modal-body">
+                    <div id="qr-reader" style="width: 100%; border: 1px solid var(--border-color); border-radius: var(--border-radius);"></div>
+                    <p style="text-align: center; margin: 1rem 0; color: var(--text-light);">or</p>
+                    <div id="manual-entry-section">
+                        <div class="form-group">
+                            <label for="manual-item-id">Enter Item ID Manually</label>
+                            <input type="text" id="manual-item-id" style="width: 100%; padding: 0.75rem 1rem; border-radius: var(--border-radius); border: 1px solid var(--border-color); font-size: 1rem;">
+                        </div>
+                        <button id="find-item-manual-btn" class="btn btn-primary" style="width: 100%;">Find Item</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="item-details-modal" class="modal-overlay">
+            <div class="modal-content" style="max-width: 400px;">
+                <div class="modal-header">
+                    <h2>Product Details</h2>
+                    <button id="close-item-details-modal" class="btn-close">×</button>
+                </div>
+                <div class="modal-body" id="item-details-body"></div>
+                <div class="modal-footer" id="item-details-footer" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;"></div>
+            </div>
+        </div>
+
+        <div id="delivery-options-modal" class="modal-overlay">
+            <div class="modal-content" style="max-width: 500px;">
+                <div class="modal-header">
+                    <h2>Confirm Order</h2>
+                    <button id="close-delivery-modal" class="btn-close">×</button>
+                </div>
+                <div class="modal-body">
+                    <h4>Select Delivery Method</h4>
+                    <div id="delivery-method-selector" style="margin-top: 1rem; display: flex; flex-direction: column; gap: 1rem;">
+                        <label style="display: flex; align-items: center; gap: 1rem; padding: 1rem; border: 1px solid var(--border-color); border-radius: var(--border-radius);">
+                            <input type="radio" name="delivery-option" value="pickup" checked="">
+                            <div>
+                                <strong>In-Store Pickup</strong>
+                                <p style="font-size: 0.875rem; color: var(--text-light);">Collect your order directly from the shop.</p>
+                            </div>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 1rem; padding: 1rem; border: 1px solid var(--border-color); border-radius: var(--border-radius);">
+                            <input type="radio" name="delivery-option" value="delivery">
+                             <div>
+                                <strong>Home Delivery</strong>
+                                <p style="font-size: 0.875rem; color: var(--text-light);">Get your order delivered to your doorstep.</p>
+                            </div>
+                        </label>
+                    </div>
+                    <div id="delivery-address-container" style="display: none; margin-top: 1.5rem;">
+                        <div class="form-group">
+                            <label for="delivery-address">Enter Your Full Delivery Address</label>
+                            <textarea id="delivery-address" rows="3" style="width: 100%; padding: 0.75rem 1rem; border-radius: var(--border-radius); border: 1px solid var(--border-color);" placeholder="e.g., House No. 123, Street 4, City, State - Pincode"></textarea>
+                        </div>
+                    </div>
+                     <div id="final-summary" style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color);"></div>
+                </div>
+                <div class="modal-footer">
+                    <button id="confirm-and-pay-btn" class="btn btn-primary">Confirm &amp; Pay</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js';
+        import { getFirestore, doc, setDoc, getDoc, collection, getDocs, serverTimestamp, runTransaction, onSnapshot, addDoc, query, where, updateDoc } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyA2yF3_AdR-GFhkJudVQn5nMj2tjq7uRsA",
+            authDomain: "dump-money-cfd01.firebaseapp.com",
+            databaseURL: "https://dump-money-cfd01-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "dump-money-cfd01",
+            storageBucket: "dump-money-cfd01.appspot.com",
+            messagingSenderId: "589708288715",
+            appId: "1:589708288715:web:1031ab4eb2a767bf92314e",
+            measurementId: "G-8JPWPL06C0"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        
+        let currentUser = null;
+        let products = [];
+        let cart = [];
+        let appliedPromo = null;
+        let customerUnsubscribe = null;
+        let notificationUnsubscribe = null;
+        let shopsMap = new Map();
+
+        const pages = document.querySelectorAll('.page');
+        const showPage = (pageId) => pages.forEach(p => p.classList.toggle('active', p.id === pageId));
+
+        const productGridContainer = document.getElementById('product-grid-container');
+        const walletBalanceEl = document.getElementById('wallet-balance');
+        const cartBadgeEl = document.getElementById('cart-badge');
+        const cartModal = document.getElementById('cart-modal');
+        const topupModal = document.getElementById('topup-modal');
+        const deliveryOptionsModal = document.getElementById('delivery-options-modal');
+        
+        const scanModal = document.getElementById('scan-modal');
+        const itemDetailsModal = document.getElementById('item-details-modal');
+        let html5QrCode = null;
+        let currentScannedProductId = null;
+
+        const handleFoundProduct = (productId) => {
+            const product = products.find(p => p.id === productId);
+            if (product) {
+                currentScannedProductId = productId;
+                const itemDetailsBody = document.getElementById('item-details-body');
+                const itemDetailsFooter = document.getElementById('item-details-footer');
+                const finalPrice = product.price - (product.discount || 0);
+
+                itemDetailsBody.innerHTML = `
+                    <h3 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 1rem;">${product.name}</h3>
+                    ${ (product.rackNo || product.rowNo) ? `
+                    <div class="product-location">
+                        📍 Find at: Rack ${product.rackNo || 'N/A'}, Row ${product.rowNo || 'N/A'}
+                    </div>` : ''}
+                    <p style="margin-bottom: 1rem;">${product.description || 'No description available.'}</p>
+                    <div style="text-align: right;">
+                        ${(product.discount > 0) ? `<span class="original-price" style="font-size: 1.2rem;">₹${product.price.toFixed(2)}</span>` : ''}
+                        <p style="font-size: 1.75rem; font-weight: 700; color: var(--primary-color);">₹${finalPrice.toFixed(2)}</p>
+                    </div>
+                `;
+
+                itemDetailsFooter.innerHTML = `
+                    <button id="add-scanned-to-cart-btn" class="btn btn-primary" style="width:100%; grid-column: 1 / -1;">Add to Cart</button>
+                    <button id="scan-another-btn" class="btn btn-secondary" style="width:100%;">Scan Another</button>
+                    <button id="close-scanned-item-details-btn" class="btn btn-secondary" style="width:100%;">Close</button>
+                `;
+                
+                itemDetailsModal.classList.add('active');
+
+            } else {
+                alert("Product not found. The QR code may be invalid or the item might be out of stock.");
+            }
+        };
+
+        const onScanSuccess = (decodedText, decodedResult) => {
+            if (html5QrCode && html5QrCode.isScanning) {
+                html5QrCode.stop().then(() => {
+                    scanModal.classList.remove('active');
+                    handleFoundProduct(decodedText);
+                }).catch(err => console.error("Failed to stop scanner", err));
+            }
+        };
+
+        const startScanner = () => {
+            if (!html5QrCode) {
+                html5QrCode = new Html5Qrcode("qr-reader");
+            }
+            
+            Html5Qrcode.getCameras().then(cameras => {
+                if (cameras && cameras.length) {
+                    scanModal.classList.add('active');
+                    const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+                    html5QrCode.start(
+                        { facingMode: "environment" },
+                        config,
+                        onScanSuccess,
+                        (errorMessage) => { /* ignore errors */ }
+                    ).catch(err => {
+                        alert(`Unable to start scanning, please grant camera permissions.`);
+                        scanModal.classList.remove('active');
+                    });
+                } else {
+                    alert("No cameras found on this device.");
+                }
+            }).catch(err => {
+                alert("Could not get camera permissions. Please allow camera access in your browser settings.");
+            });
+        };
+
+        const setupUserSession = (userData) => {
+            if (customerUnsubscribe) customerUnsubscribe();
+            if (notificationUnsubscribe) notificationUnsubscribe();
+
+            const customerDocRef = doc(db, 'customers', userData.id);
+            customerUnsubscribe = onSnapshot(customerDocRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    currentUser = { id: docSnap.id, ...docSnap.data() };
+                    walletBalanceEl.textContent = (currentUser.wallet || 0).toFixed(2);
+                } else {
+                    handleLogout(); // Customer doc deleted
+                }
+            }, (error) => {
+                console.error("Customer data listener failed:", error);
+                handleLogout();
+            });
+
+            const notificationsQuery = query(collection(db, "notifications"), where("customerId", "==", userData.id));
+            notificationUnsubscribe = onSnapshot(notificationsQuery, (querySnapshot) => {
+                const notifications = [];
+                querySnapshot.forEach((doc) => notifications.push({id: doc.id, ...doc.data()}));
+                renderNotifications(notifications);
+            }, (error) => {
+                console.error("Notifications listener failed:", error);
+            });
+
+            currentUser = userData;
+            walletBalanceEl.textContent = (currentUser.wallet || 0).toFixed(2);
+            showPage('customer-app-page');
+            if (products.length === 0) fetchProducts();
+        };
+
+        const handleLogout = () => {
+            if (customerUnsubscribe) customerUnsubscribe();
+            if (notificationUnsubscribe) notificationUnsubscribe();
+            customerUnsubscribe = null;
+            notificationUnsubscribe = null;
+            sessionStorage.removeItem('dms-customer-id');
+            currentUser = null;
+            cart = [];
+            appliedPromo = null;
+            showPage('auth-page');
+        };
+        
+        const fetchProducts = async () => {
+            productGridContainer.innerHTML = '<p>Loading products...</p>';
+            try {
+                const stockCol = collection(db, 'stock');
+                const q = query(stockCol, where('quantity', '>', 0));
+                
+                const [stockSnapshot, shopsSnapshot] = await Promise.all([
+                    getDocs(q),
+                    getDocs(collection(db, 'shops'))
+                ]);
+
+                shopsMap.clear();
+                shopsSnapshot.forEach(doc => shopsMap.set(doc.id, doc.data()));
+
+                products = stockSnapshot.docs.map(doc => {
+                    const data = doc.data();
+                    const shopInfo = shopsMap.get(data.shopId) || {};
+                    return { id: doc.id, ...data, shopName: shopInfo.shopName || 'Unknown Shop', shopAddress: shopInfo.address || 'N/A' };
+                });
+
+                renderProducts(products);
+            } catch (error) {
+                console.error("Error fetching products:", error);
+                productGridContainer.innerHTML = '<p class="empty-state">Could not load products. Please try again later.</p>';
+            }
+        };
+
+        const renderProducts = (productsToRender) => {
+            productGridContainer.innerHTML = '';
+            if (!productsToRender || productsToRender.length === 0) {
+                productGridContainer.innerHTML = '<div class="empty-state"><p>No products found.</p></div>';
+                return;
+            }
+
+            const grid = document.createElement('div');
+            grid.className = 'product-grid';
+
+            productsToRender.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                const finalPrice = product.price - (product.discount || 0);
+
+                card.innerHTML = `
+                    ${(product.discount > 0) ? `<div class="discount-badge">SAVE ₹${product.discount.toFixed(2)}</div>` : ''}
+                    <div class="product-info">
+                        <h3 class="product-name">${product.name}</h3>
+                        ${ (product.rackNo || product.rowNo) ? `
+                        <div class="product-location">
+                            📍 Find at: Rack ${product.rackNo || 'N/A'}, Row ${product.rowNo || 'N/A'}
+                        </div>` : ''}
+                        <p class="product-description">${product.description || 'No description available.'}</p>
+                        <div class="product-footer">
+                            <div class="price-container">
+                                ${(product.discount > 0) ? `<span class="original-price">₹${product.price.toFixed(2)}</span>` : ''}
+                                <span class="product-price">₹${finalPrice.toFixed(2)}</span>
+                            </div>
+                            <button class="btn-add-to-cart" data-product-id="${product.id}">Add to Cart</button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            productGridContainer.appendChild(grid);
+        };
+        
+        const updateCartUI = () => {
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            if (totalItems > 0) {
+                cartBadgeEl.textContent = totalItems;
+                cartBadgeEl.style.display = 'flex';
+            } else {
+                cartBadgeEl.style.display = 'none';
+            }
+            renderCartModal();
+        };
+
+        const renderCartModal = () => {
+            const itemsContainer = document.getElementById('cart-items-container');
+            const summaryContainer = document.getElementById('cart-summary-container');
+            itemsContainer.innerHTML = '';
+            
+            if (cart.length === 0) {
+                itemsContainer.innerHTML = '<p style="text-align: center; padding: 2rem;">Your cart is empty.</p>';
+                summaryContainer.style.display = 'none';
+                return;
+            }
+
+            let subtotal = 0;
+            cart.forEach(item => {
+                const itemEl = document.createElement('div');
+                itemEl.className = 'cart-item';
+                itemEl.innerHTML = `
+                    <div style="flex-grow: 1;">
+                        <p style="font-weight: 600;">${item.name}</p>
+                        <p style="font-size: 0.8rem; color: var(--text-light);">₹${item.finalPrice.toFixed(2)}</p>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <button data-product-id="${item.id}" data-action="decrease" class="btn btn-secondary" style="padding: 0.2rem 0.5rem; line-height: 1;">-</button>
+                        <span>${item.quantity}</span>
+                        <button data-product-id="${item.id}" data-action="increase" class="btn btn-secondary" style="padding: 0.2rem 0.5rem; line-height: 1;">+</button>
+                        <button data-product-id="${item.id}" data-action="remove" title="Remove item" class="btn" style="color: var(--danger-color); font-size: 1.2rem; background: transparent; border: none; padding: 0.2rem;">&times;</button>
+                    </div>
+                `;
+                itemsContainer.appendChild(itemEl);
+                subtotal += item.finalPrice * item.quantity;
+            });
+
+            let discount = 0;
+            if (appliedPromo) {
+                if (appliedPromo.type === 'fixed') {
+                    discount = appliedPromo.value;
+                } else if (appliedPromo.type === 'percentage') {
+                    discount = (subtotal * appliedPromo.value) / 100;
+                }
+            }
+            const total = subtotal - discount;
+
+            summaryContainer.style.display = 'block';
+            summaryContainer.innerHTML = `
+                <div class="summary-row"><span>Subtotal</span><span>₹${subtotal.toFixed(2)}</span></div>
+                ${discount > 0 ? `<div class="summary-row" style="color: var(--primary-color);"><span>Discount</span><span>- ₹${discount.toFixed(2)}</span></div>` : ''}
+                <div class="summary-row total"><span>Grand Total</span><span>₹${total.toFixed(2)}</span></div>
+                <button id="checkout-button" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Proceed to Checkout</button>
+            `;
+        };
+
+        const addToCart = (productId) => {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const cartItem = cart.find(item => item.id === productId);
+            if (cartItem) {
+                if (cartItem.quantity < product.quantity) {
+                    cartItem.quantity++;
+                } else {
+                    alert('Cannot add more than available stock.');
+                }
+            } else {
+                if (product.quantity > 0) {
+                    cart.push({ ...product, quantity: 1, finalPrice: product.price - (product.discount || 0) });
+                } else {
+                    alert('This item is out of stock.');
+                }
+            }
+            updateCartUI();
+        };
+
+        const updateQuantity = (productId, action) => {
+            const cartItemIndex = cart.findIndex(item => item.id === productId);
+            if (cartItemIndex === -1) return;
+            const cartItem = cart[cartItemIndex];
+            const product = products.find(p => p.id === productId);
+
+            if (action === 'increase') {
+                if (cartItem.quantity < product.quantity) {
+                    cartItem.quantity++;
+                } else {
+                    alert('Cannot add more than available stock.');
+                }
+            } else if (action === 'decrease') {
+                cartItem.quantity--;
+                if (cartItem.quantity === 0) {
+                    cart.splice(cartItemIndex, 1);
+                }
+            }
+            updateCartUI();
+        };
+
+        const removeFromCart = (productId) => {
+            cart = cart.filter(item => item.id !== productId);
+            updateCartUI();
+        };
+
+        const openDeliveryModal = () => {
+            const subtotal = cart.reduce((sum, item) => sum + item.finalPrice * item.quantity, 0);
+            let discount = 0;
+            if (appliedPromo) {
+                if (appliedPromo.type === 'fixed') discount = appliedPromo.value;
+                else if (appliedPromo.type === 'percentage') discount = (subtotal * appliedPromo.value) / 100;
+            }
+            const total = subtotal - discount;
+
+            document.getElementById('final-summary').innerHTML = `
+                <div class="summary-row"><span>Subtotal</span><span>₹${subtotal.toFixed(2)}</span></div>
+                ${discount > 0 ? `<div class="summary-row" style="color: var(--primary-color);"><span>Discount</span><span>- ₹${discount.toFixed(2)}</span></div>` : ''}
+                <div class="summary-row total"><span>Grand Total</span><span>₹${total.toFixed(2)}</span></div>
+            `;
+            deliveryOptionsModal.classList.add('active');
+        };
+
+        const checkout = async () => {
+            if (cart.length === 0) return alert('Your cart is empty.');
+            
+            const deliveryOption = document.querySelector('input[name="delivery-option"]:checked').value;
+            const deliveryAddress = document.getElementById('delivery-address').value.trim();
+
+            if (deliveryOption === 'delivery' && !deliveryAddress) {
+                return alert('Please enter a delivery address.');
+            }
+
+            const subtotal = cart.reduce((sum, item) => sum + item.finalPrice * item.quantity, 0);
+            let discount = 0;
+            if (appliedPromo) {
+                if (appliedPromo.type === 'fixed') discount = appliedPromo.value;
+                else if (appliedPromo.type === 'percentage') discount = (subtotal * appliedPromo.value) / 100;
+            }
+            const total = subtotal - discount;
+
+            if (currentUser.wallet < total) {
+                return alert("Insufficient wallet balance. Please top-up your wallet.");
+            }
+            
+            const checkoutBtn = document.getElementById('confirm-and-pay-btn');
+            checkoutBtn.disabled = true;
+            checkoutBtn.textContent = 'Processing...';
+            
+            const itemsByShop = cart.reduce((acc, item) => {
+                const shopId = item.shopId;
+                if (!acc[shopId]) {
+                    acc[shopId] = { items: [], total: 0, shopInfo: shopsMap.get(shopId) || {} };
+                }
+                acc[shopId].items.push({ id: item.id, name: item.name, price: item.finalPrice, quantity: item.quantity, shopId: item.shopId });
+                acc[shopId].total += item.finalPrice * item.quantity;
+                return acc;
+            }, {});
+
+            try {
+                await runTransaction(db, async (transaction) => {
+                    const customerRef = doc(db, 'customers', currentUser.id);
+                    const customerDoc = await transaction.get(customerRef);
+                    if (!customerDoc.exists()) throw new Error("Customer not found!");
+                    
+                    const currentWallet = customerDoc.data().wallet;
+                    if (currentWallet < total) throw new Error("Insufficient funds. Your balance might have changed.");
+
+                    const stockDocs = new Map();
+                    for (const item of cart) {
+                        const stockRef = doc(db, 'stock', item.id);
+                        const stockDoc = await transaction.get(stockRef);
+                        if (!stockDoc.exists() || stockDoc.data().quantity < item.quantity) {
+                             throw new Error(`Item "${item.name}" is out of stock or has insufficient quantity.`);
+                        }
+                        stockDocs.set(item.id, stockDoc);
+                    }
+
+                    transaction.update(customerRef, { wallet: currentWallet - total });
+                    
+                    const discountProportion = subtotal > 0 ? discount / subtotal : 0;
+
+                    for (const shopId in itemsByShop) {
+                        const shopOrder = itemsByShop[shopId];
+                        const orderRef = doc(collection(db, 'orders'));
+                        
+                        const shopDiscount = shopOrder.total * discountProportion;
+                        const shopTotal = shopOrder.total - shopDiscount;
+
+                        let orderData = {
+                            customerId: currentUser.id, 
+                            customerName: currentUser.name, 
+                            items: shopOrder.items, 
+                            subtotal: shopOrder.total,
+                            total: shopTotal,
+                            shopId: shopId, 
+                            status: 'Paid', 
+                            createdAt: serverTimestamp() 
+                        };
+                        
+                        if(appliedPromo) {
+                            orderData.promoCodeApplied = appliedPromo.code;
+                            orderData.promoDiscount = shopDiscount;
+                        }
+
+                        if (deliveryOption === 'delivery') {
+                            orderData.deliveryInfo = {
+                                status: 'pending',
+                                customerAddress: deliveryAddress,
+                                shopAddress: shopOrder.shopInfo.address || 'N/A',
+                                shopName: shopOrder.shopInfo.shopName || 'Unknown Shop',
+                                deliveryBoyId: null,
+                                deliveryBoyName: null,
+                            };
+                        }
+                        
+                        transaction.set(orderRef, orderData);
+                        
+                        for (const item of shopOrder.items) {
+                            const stockRef = doc(db, 'stock', item.id);
+                            const stockDoc = stockDocs.get(item.id);
+                            const newQuantity = stockDoc.data().quantity - item.quantity;
+                            transaction.update(stockRef, { quantity: newQuantity });
+                        }
+                    }
+                });
+                
+                alert(`Checkout successful! Your order has been placed.`);
+                cart = [];
+                appliedPromo = null;
+                document.getElementById('promo-code-input').value = '';
+                updateCartUI();
+                cartModal.classList.remove('active');
+                deliveryOptionsModal.classList.remove('active');
+
+            } catch (error) {
+                console.error("Checkout transaction failed: ", error);
+                alert("Checkout failed: " + error.message);
+            } finally {
+                checkoutBtn.disabled = false;
+                checkoutBtn.textContent = 'Confirm & Pay';
+            }
+        };
+
+        // --- TOP-UP LOGIC ---
+        const openTopupModal = async () => {
+            document.getElementById('topup-form').reset();
+            document.getElementById('screenshot-preview').style.display = 'none';
+            topupModal.classList.add('active');
+            const loadingEl = document.getElementById('payment-details-loading');
+            const contentEl = document.getElementById('payment-details-content');
+            loadingEl.style.display = 'block';
+            contentEl.style.display = 'none';
+
+            try {
+                const settingsDoc = await getDoc(doc(db, 'settings', 'paymentDetails'));
+                if (settingsDoc.exists()) {
+                    const { upiId, qrCodeUrl } = settingsDoc.data();
+                    document.getElementById('upi-id-text').textContent = `UPI ID: ${upiId}`;
+                    document.getElementById('qr-code-img').src = qrCodeUrl;
+                    document.getElementById('download-qr-btn').href = qrCodeUrl;
+                    loadingEl.style.display = 'none';
+                    contentEl.style.display = 'block';
+                } else {
+                    loadingEl.textContent = "Top-up service is currently unavailable.";
+                }
+            } catch (error) {
+                 loadingEl.textContent = "Could not load payment details. Please try again.";
+            }
+        };
+        const closeTopupModal = () => topupModal.classList.remove('active');
+        
+        document.getElementById('topup-wallet-btn').addEventListener('click', openTopupModal);
+        document.getElementById('close-topup-modal').addEventListener('click', closeTopupModal);
+        document.getElementById('cancel-topup-btn').addEventListener('click', closeTopupModal);
+
+        document.getElementById('payment-screenshot').addEventListener('change', function(event) {
+            const preview = document.getElementById('screenshot-preview');
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                }
+                reader.readAsDataURL(file);
+            } else {
+                preview.style.display = 'none';
+            }
+        });
+
+        const fileToBase64 = (file) => new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = error => reject(error);
+        });
+
+        document.getElementById('topup-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const amount = parseFloat(e.target.elements.amount.value);
+            const screenshotFile = e.target.elements.screenshot.files[0];
+            const errorEl = document.getElementById('topup-error');
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+
+            if (!screenshotFile) {
+                errorEl.textContent = "Please upload a screenshot.";
+                errorEl.style.display = 'block';
+                return;
+            }
+            
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting...';
+            errorEl.style.display = 'none';
+
+            try {
+                const screenshotBase64 = await fileToBase64(screenshotFile);
+                await addDoc(collection(db, 'topupRequests'), {
+                    customerId: currentUser.id,
+                    customerName: currentUser.name,
+                    amount: amount,
+                    screenshotBase64: screenshotBase64,
+                    status: 'pending',
+                    createdAt: serverTimestamp()
+                });
+                
+                alert("Your top-up request has been submitted. The balance will be updated after verification.");
+                closeTopupModal();
+
+            } catch (error) {
+                console.error("Top-up request failed: ", error);
+                errorEl.textContent = "Failed to submit request. Please try again.";
+                errorEl.style.display = 'block';
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Submit Request';
+            }
+        });
+        
+        // --- PROMO CODE LOGIC ---
+        document.getElementById('apply-promo-btn').addEventListener('click', async () => {
+            const btn = document.getElementById('apply-promo-btn');
+            const input = document.getElementById('promo-code-input');
+            const feedbackEl = document.getElementById('promo-feedback');
+            const code = input.value.trim().toUpperCase();
+
+            if (appliedPromo && appliedPromo.code === code) {
+                appliedPromo = null;
+                feedbackEl.textContent = 'Promo code removed.';
+                feedbackEl.style.color = 'var(--text-light)';
+                btn.textContent = 'Apply';
+                input.value = '';
+                updateCartUI();
+                return;
+            }
+
+            if (!code) return;
+            const subtotal = cart.reduce((sum, item) => sum + item.finalPrice * item.quantity, 0);
+
+            try {
+                const q = query(collection(db, 'promoCodes'), where('code', '==', code));
+                const snap = await getDocs(q);
+                if (snap.empty) {
+                    throw new Error('Invalid promo code.');
+                }
+                
+                const promo = { id: snap.docs[0].id, ...snap.docs[0].data() };
+
+                if (promo.status !== 'active') throw new Error('This promo code is not active.');
+                if (promo.expires && new Date() > promo.expires.toDate()) throw new Error('This promo code has expired.');
+                if (promo.minOrder && subtotal < promo.minOrder) throw new Error(`You need to spend at least ₹${promo.minOrder} to use this code.`);
+
+                appliedPromo = promo;
+                feedbackEl.textContent = 'Promo code applied successfully!';
+                feedbackEl.style.color = 'var(--primary-color)';
+                btn.textContent = 'Remove';
+
+            } catch (error) {
+                appliedPromo = null;
+                feedbackEl.textContent = error.message;
+                feedbackEl.style.color = 'var(--danger-color)';
+                btn.textContent = 'Apply';
+            }
+            updateCartUI();
+        });
+
+        // --- NOTIFICATION LOGIC ---
+        const renderNotifications = (notifications) => {
+            const listEl = document.getElementById('notification-list');
+            const badgeEl = document.getElementById('notification-badge');
+            listEl.innerHTML = '';
+            
+            const unreadCount = notifications.filter(n => !n.read).length;
+            if (unreadCount > 0) {
+                badgeEl.textContent = unreadCount;
+                badgeEl.style.display = 'flex';
+            } else {
+                badgeEl.style.display = 'none';
+            }
+
+            if (notifications.length === 0) {
+                listEl.innerHTML = '<div class="notification-item"><p>No notifications yet.</p></div>';
+                return;
+            }
+            
+            notifications.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+
+            notifications.forEach(n => {
+                const item = document.createElement('div');
+                item.className = 'notification-item';
+                if (!n.read) item.classList.add('unread');
+                item.innerHTML = `<p>${n.message}</p>`;
+                listEl.appendChild(item);
+            });
+        };
+
+        document.getElementById('notification-btn').addEventListener('click', async () => {
+            const dropdown = document.getElementById('notification-dropdown');
+            dropdown.classList.toggle('active');
+
+            if (dropdown.classList.contains('active')) {
+                const q = query(collection(db, 'notifications'), where('customerId', '==', currentUser.id), where('read', '==', false));
+                const snapshot = await getDocs(q);
+                snapshot.forEach(docSnap => {
+                    updateDoc(doc(db, 'notifications', docSnap.id), { read: true });
+                });
+            }
+        });
+
+        // Event Listeners for new elements
+        document.getElementById('scan-and-go-btn').addEventListener('click', startScanner);
+        document.getElementById('close-scan-modal').addEventListener('click', () => {
+            if (html5QrCode && html5QrCode.isScanning) {
+                html5QrCode.stop().catch(err => {});
+            }
+            scanModal.classList.remove('active');
+        });
+        document.getElementById('find-item-manual-btn').addEventListener('click', () => {
+            const itemId = document.getElementById('manual-item-id').value.trim();
+            if (itemId) {
+                if (html5QrCode && html5QrCode.isScanning) {
+                    html5QrCode.stop().then(() => {
+                        scanModal.classList.remove('active');
+                        handleFoundProduct(itemId);
+                    }).catch(err => {});
+                } else {
+                    scanModal.classList.remove('active');
+                    handleFoundProduct(itemId);
+                }
+                document.getElementById('manual-item-id').value = '';
+            } else {
+                alert("Please enter an Item ID.");
+            }
+        });
+        
+        document.getElementById('item-details-modal').addEventListener('click', (e) => {
+            const targetId = e.target.id;
+            if (targetId === 'add-scanned-to-cart-btn') {
+                addToCart(currentScannedProductId);
+                e.target.textContent = "Added ✓";
+                setTimeout(() => { itemDetailsModal.classList.remove('active'); }, 500);
+            } else if (targetId === 'scan-another-btn') {
+                itemDetailsModal.classList.remove('active');
+                startScanner();
+            } else if (targetId === 'close-scanned-item-details-btn' || targetId === 'close-item-details-modal' || e.target === itemDetailsModal) {
+                itemDetailsModal.classList.remove('active');
+            }
+        });
+
+        // Delivery Modal Listeners
+        document.getElementById('close-delivery-modal').addEventListener('click', () => deliveryOptionsModal.classList.remove('active'));
+        document.querySelectorAll('input[name="delivery-option"]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                const addressContainer = document.getElementById('delivery-address-container');
+                if (e.target.value === 'delivery') {
+                    addressContainer.style.display = 'block';
+                    document.getElementById('delivery-address').required = true;
+                } else {
+                    addressContainer.style.display = 'none';
+                    document.getElementById('delivery-address').required = false;
+                }
+            });
+        });
+        document.getElementById('confirm-and-pay-btn').addEventListener('click', checkout);
+
+        // --- EXISTING EVENT LISTENERS ---
+        document.getElementById('search-input').addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const filtered = products.filter(p => {
+                const nameMatch = (p.name || '').toLowerCase().includes(searchTerm);
+                const shopMatch = (p.shopName || '').toLowerCase().includes(searchTerm);
+                const categoryMatch = p.category && typeof p.category === 'string' && p.category.toLowerCase().includes(searchTerm);
+                return nameMatch || shopMatch || categoryMatch;
+            });
+            renderProducts(filtered);
+        });
+        productGridContainer.addEventListener('click', (e) => { if (e.target.matches('.btn-add-to-cart')) { addToCart(e.target.dataset.productId); } });
+        document.getElementById('open-cart-button').addEventListener('click', () => { renderCartModal(); cartModal.classList.add('active'); });
+        document.getElementById('close-cart-button').addEventListener('click', () => cartModal.classList.remove('active'));
+        cartModal.addEventListener('click', (e) => { if (e.target === cartModal) cartModal.classList.remove('active'); });
+        document.getElementById('cart-items-container').addEventListener('click', (e) => {
+            const button = e.target.closest('button[data-action]');
+            if (button) {
+                const { productId, action } = button.dataset;
+                if (action === 'increase' || action === 'decrease') {
+                    updateQuantity(productId, action);
+                }
+                if (action === 'remove') {
+                    removeFromCart(productId);
+                }
+            }
+        });
+        document.getElementById('cart-summary-container').addEventListener('click', (e) => { if (e.target.id === 'checkout-button') openDeliveryModal(); });
+        document.getElementById('customer-logout-button').addEventListener('click', handleLogout);
+        
+        const authForm = document.getElementById('auth-form'); 
+        const authToggleLink = document.getElementById('auth-toggle-link'); 
+        let isLogin = true;
+
+        const toggleAuthMode = () => { 
+            isLogin = !isLogin; 
+            document.getElementById('auth-title').textContent = isLogin ? 'Welcome Back!' : 'Create Account'; 
+            document.getElementById('auth-subtitle').textContent = isLogin ? 'Sign in to find great deals.' : 'Sign up to start shopping.'; 
+            document.getElementById('auth-email-group').style.display = isLogin ? 'none' : 'block';
+            document.getElementById('auth-button').textContent = isLogin ? 'Sign In' : 'Create Account'; 
+            document.getElementById('auth-toggle-text').textContent = isLogin ? "Don't have an account? " : "Already have an account? "; 
+            authToggleLink.textContent = isLogin ? 'Sign Up' : 'Sign In'; 
+            document.getElementById('auth-error').style.display = 'none'; 
+            authForm.reset(); 
+        };
+        authToggleLink.addEventListener('click', toggleAuthMode);
+        
+        authForm.addEventListener('submit', async (e) => { 
+            e.preventDefault(); 
+            const btn = document.getElementById('auth-button');
+            const errorEl = document.getElementById('auth-error'); 
+            errorEl.style.display = 'none';
+            btn.disabled = true;
+
+            const { name, mobile, email } = e.target.elements; 
+            const nameValue = name.value.trim();
+            const mobileValue = mobile.value.trim();
+            const emailValue = email ? email.value.trim() : '';
+
+            try { 
+                if (isLogin) { 
+                    const q = query(collection(db, 'customers'), where('name', '==', nameValue), where('mobile', '==', mobileValue));
+                    const snapshot = await getDocs(q);
+                    if (snapshot.empty) {
+                        throw new Error("Invalid name or mobile number.");
+                    }
+                    if (snapshot.size > 1) {
+                        // This case should ideally not happen if mobile is unique
+                        throw new Error("Multiple accounts found. Please contact support.");
+                    }
+                    const userDoc = snapshot.docs[0];
+                    sessionStorage.setItem('dms-customer-id', userDoc.id);
+                    setupUserSession({ id: userDoc.id, ...userDoc.data() });
+
+                } else { // Signup
+                    if (!nameValue || !mobileValue) {
+                        throw new Error("Name and Mobile Number are required.");
+                    }
+                    const q = query(collection(db, 'customers'), where('mobile', '==', mobileValue));
+                    const snapshot = await getDocs(q);
+                    if (!snapshot.empty) {
+                        throw new Error("A customer with this mobile number already exists.");
+                    }
+                    await addDoc(collection(db, 'customers'), { 
+                        name: nameValue, 
+                        mobile: mobileValue,
+                        email: emailValue,
+                        wallet: 1000, 
+                        createdAt: serverTimestamp() 
+                    });
+                    alert("Account created successfully! Please log in.");
+                    toggleAuthMode();
+                } 
+            } catch (err) { 
+                errorEl.textContent = err.message; 
+                errorEl.style.display = 'block'; 
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        const checkAuth = async () => {
+            // Set a timeout to prevent getting stuck on the loading page if the database connection fails or is slow.
+            const authTimeout = setTimeout(() => {
+                console.warn("Authentication check timed out. Redirecting to login.");
+                handleLogout(); // handleLogout shows the auth page.
+            }, 8000); // 8 seconds
+
+            try {
+                const customerId = sessionStorage.getItem('dms-customer-id');
+                if (customerId) {
+                    const userDoc = await getDoc(doc(db, 'customers', customerId));
+                    if (userDoc.exists()) {
+                        setupUserSession({ id: userDoc.id, ...userDoc.data() });
+                    } else {
+                        handleLogout();
+                    }
+                } else {
+                    showPage('auth-page');
+                }
+            } catch (error) {
+                console.error("Auth check failed with an error:", error);
+                handleLogout();
+            } finally {
+                clearTimeout(authTimeout);
+            }
+        };
+        
+        checkAuth();
+
+    </script>
+  
+
+<script src="./script.js"></script></body></html>
